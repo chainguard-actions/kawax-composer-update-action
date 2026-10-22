@@ -1,19 +1,92 @@
-# kawax/composer-update-action
+# composer update action
 
-composer update and create pull request
+![update](https://github.com/kawax/composer-update-action/workflows/composer%20update/badge.svg)
+![test](https://github.com/kawax/composer-update-action/workflows/test/badge.svg)
+[![Maintainability](https://api.codeclimate.com/v1/badges/7a806f8e8f06017b9caf/maintainability)](https://codeclimate.com/github/kawax/composer-update-action/maintainability)
+[![Test Coverage](https://api.codeclimate.com/v1/badges/7a806f8e8f06017b9caf/test_coverage)](https://codeclimate.com/github/kawax/composer-update-action/test_coverage)
 
-Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at [https://github.com/kawax/composer-update-action](https://github.com/kawax/composer-update-action).
+`composer update` and create pull request.
 
-## Versions
+## Reusable workflow version
+https://github.com/kawax/composer-workflow
 
-| Version | Tag | Upstream commit |
-|---------|-----|-----------------|
-| cu/oUXzATaH | [`cu/oUXzATaH`](https://github.com/chainguard-actions/kawax-composer-update-action/tree/cu/oUXzATaH) | [`a800d22`](https://github.com/kawax/composer-update-action/commit/a800d2246fbe6a17743e8f8e6ff6b9fcaefcc0bd) |
-| v1.1.0 | [`v1.1.0`](https://github.com/chainguard-actions/kawax-composer-update-action/tree/v1.1.0) | [`db4c6f6`](https://github.com/kawax/composer-update-action/commit/db4c6f6d9c8d785bd400fca4dd1ce6910ec832d0) |
-| v1.2.0 | [`v1.2.0`](https://github.com/chainguard-actions/kawax-composer-update-action/tree/v1.2.0) | [`fdc350a`](https://github.com/kawax/composer-update-action/commit/fdc350aa682d483d5ceebb85bf2890fffd01babe) |
-| v2.0.0 | [`v2.0.0`](https://github.com/chainguard-actions/kawax-composer-update-action/tree/v2.0.0) | [`a728495`](https://github.com/kawax/composer-update-action/commit/a728495afb27bf73a29372679b2c3b429aea9d43) |
-| v3.0.0 | [`v3.0.0`](https://github.com/chainguard-actions/kawax-composer-update-action/tree/v3.0.0) | [`ff82e4d`](https://github.com/kawax/composer-update-action/commit/ff82e4d675a24bc9ed3c1b764ca1e7392d05d4cc) |
-| v4.0.0 | [`v4.0.0`](https://github.com/chainguard-actions/kawax-composer-update-action/tree/v4.0.0) | [`a800d22`](https://github.com/kawax/composer-update-action/commit/a800d2246fbe6a17743e8f8e6ff6b9fcaefcc0bd) |
+## Version
+| ver    | PHP    |
+|--------|--------|
+| v1     | 7.4    |
+| v2     | 8.0    |
+| v3     | 8.1    |
+| v4     | 8.2    |
+| master | latest |
+
+## Usage
+
+Create `.github/workflows/update.yml`
+
+```yaml
+name: composer update
+
+on:
+  schedule:
+    - cron: '0 0 * * *' #UTC
+
+jobs:
+  composer_update_job:
+    runs-on: ubuntu-latest
+    name: composer update
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+      - name: composer update action
+        uses: kawax/composer-update-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
+
+## env
+- COMPOSER_PATH : Specify if using subdirectory. Where composer.json is located.
+- GIT_NAME : git user name
+- GIT_EMAIL : git email
+- APP_SINGLE_BRANCH : If set, the new functionality is enabled.
+- APP_SINGLE_BRANCH_POSTFIX : A postfix for the branch used for updates. Default value is "-updated". If the branch doesn't exist, a new branch will be created with the parent branch name plus the postfix, e.g. "master-updated".
+- GIT_COMMIT_PREFIX : Add a prefix to the commit message and pull request title. E.g. "[UPDATE] "
+- COMPOSER_PACKAGES : Specify which packages should be updated. E.g. "typo3/cms-*". Setting this variable will also run Composer with the `--with-dependencies` argument.
+
+```yaml
+      - name: composer update action
+        uses: kawax/composer-update-action@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMPOSER_PATH: /subdir
+          GIT_NAME: cu
+          GIT_EMAIL: cu@composer-update
+          APP_SINGLE_BRANCH: 1
+          APP_SINGLE_BRANCH_POSTFIX: -updated
+          GIT_COMMIT_PREFIX: '[UPDATE] '
+          COMPOSER_PACKAGES: 'typo3/cms-*'
+```
+
+## Troubleshooting
+
+### Missing PHP extension
+
+```
+foo/bar 1.0.0 requires ext-XXX * -> the requested PHP extension XXX is missing from your system.
+```
+
+Configure `platform` in your composer.json.
+
+```json
+  "config": {
+    "platform": {
+      "php": "7.2.0", 
+      "ext-XXX": "1.0.0"
+     }
+  },
+```
+
+## LICENCE
+MIT
 
 ## Privacy
 
